@@ -40,3 +40,53 @@ _cstart(void)
 {
     __start();
 }
+
+#ifdef CRT0_SEMIHOST
+
+/*
+ * Trap faults, print message and exit when running under semihost
+ */
+
+#include <stdio.h>
+#include <unistd.h>
+
+static void
+tricore_fault_write_reg(const char *prefix, unsigned reg)
+{
+    fputs(prefix, stdout);
+
+    for (unsigned i = 0; i < 8; i++) {
+        unsigned digitval = 0xF & (reg >> (28 - 4 * i));
+        char     digitchr = '0' + digitval + (digitval >= 10 ? 'a' - '0' - 10 : 0);
+        putchar(digitchr);
+    }
+
+    putchar('\n');
+}
+
+static void
+tricore_fault(const char *reason, unsigned tin, unsigned ra)
+{
+    fputs("TriCore trap: ", stdout);
+    fputs(reason, stdout);
+    tricore_fault_write_reg("\tTIN: 0x", tin);
+    tricore_fault_write_reg("\tRA:  0x", ra);
+    _exit(1);
+}
+
+#define fault(name)                                    \
+    void tricore_##name##_trap(unsigned tin, unsigned ra); \
+    void tricore_##name##_trap(unsigned tin, unsigned ra)  \
+    {                                                  \
+        tricore_fault(#name "\n", tin, ra);            \
+    }
+
+fault(mmu)
+fault(protection)
+fault(instruction)
+fault(context)
+fault(bus)
+fault(assertion)
+fault(nmi)
+
+#endif /* CRT0_SEMIHOST */

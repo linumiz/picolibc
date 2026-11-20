@@ -35,9 +35,11 @@
 add_subdirectory(machine)
 
 picolibc_sources(
+  interrupt.S
   longjmp.S
   memcpy.S
   memset.S
   setjmp.S
   strlen.S
+  trap.S
   )

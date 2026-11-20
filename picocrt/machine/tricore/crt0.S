@@ -72,24 +72,23 @@ _start:
 	mtcr	0xfe3c, %d15
 	isync
 
-	mov	%d15, lo:.Ltrap
-	addih	%d15, %d15, hi:.Ltrap
+	/* Trap and interrupt tables from libc, ISP for interrupts with PSW.IS = 0 */
+	mov	%d15, lo:__tricore_trap_vector
+	addih	%d15, %d15, hi:__tricore_trap_vector
 	mtcr	0xfe24, %d15
+	mov	%d15, lo:__tricore_interrupt_vector
+	addih	%d15, %d15, hi:__tricore_interrupt_vector
+	or	%d15, %d15, 1
+	mtcr	0xfe20, %d15
+	mov	%d15, lo:__stack
+	addih	%d15, %d15, hi:__stack
+	mtcr	0xfe28, %d15
 	isync
 
 	movh.a	%a10, hi:__stack
 	lea	%a10, [%a10]lo:__stack
 	j	_cstart
 	.size	_start, .-_start
-
-	/* One 32-byte slot per trap class: a halted PC gives the class */
-	.section .text.trap, "ax", @progbits
-	.align	8
-.Ltrap:
-	.rept	8
-	j	.
-	.align	5
-	.endr
 
 	/* Not cleared by __start: the list is in use before .bss is zeroed */
 	.section .preserve.csa, "aw", @nobits

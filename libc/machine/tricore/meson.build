@@ -33,11 +33,13 @@
 # OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 srcs_machine = [
+  'interrupt.S',
   'longjmp.S',
   'memcpy.S',
   'memset.S',
   'setjmp.S',
   'strlen.S',
+  'trap.S',
 ]
 
 subdir('machine')
